@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>오늘주유</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <style>
+    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg: #F5F6F8;
+      --white: #FFFFFF;
+      --text-primary: #191F28;
+      --text-secondary: #6B7684;
+      --text-tertiary: #8B95A1;
+      --accent: #3182F6;
+      --accent-light: #E8F3FF;
+      --red: #F04452;
+      --green: #00C851;
+      --border: #E5E8EB;
+      --card-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      --bottom-nav-height: 64px;
+    }
+
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding-bottom: calc(var(--bottom-nav-height) + 20px);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--white);
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.5px;
+    }
+
+    .logo span {
+      color: var(--accent);
+    }
+
+    .header-icons {
+      display: flex;
+      gap: 16px;
+    }
+
+    .header-icon {
+      width: 24px;
+      height: 24px;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    /* Location Bar */
+    .location-bar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+
+    .location-bar svg {
+      width: 14px;
+      height: 14px;
+      color: var(--accent);
+    }
+
+    .location-text {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .location-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .location-arrow {
+      width: 12px;
+      height: 12px;
+      color: var(--text-tertiary);
+    }
+
+    /* Fuel Toggle */
+    .fuel-toggle-wrap {
+      padding: 16px 20px 0;
+    }
+
+    .fuel-toggle {
+      display: flex;
+      background: var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .fuel-btn {
+      flex: 1;
+      padding: 8px 0;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: transparent;
+      color: var(--text-tertiary);
+      font-family: inherit;
+    }
+
+    .fuel-btn.active {
+      background: var(--white);
+      color: var(--text-primary);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    /* Price Hero Section */
+    .price-hero {
+      padding: 24px 20px 20px;
+    }
+
+    .price-label {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .price-value {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      color: var(--text-primary);
+    }
+
+    .price-unit {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .price-change {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-left: 4px;
+    }
+
+    .price-change.down {
+      color: var(--accent);
+    }
+
+    .price-change.up {
+      color: var(--red);
+    }
+
+    .price-sub {
+      font-size: 13px;
+      color: var(--text-tertiary);
+      margin-top: 6px;
+    }
+
+    /* Card */
+    .card {
+      background: var(--white);
+      border-radius: 16px;
+      margin: 0 20px 12px;
+      padding: 20px;
+      box-shadow: var(--card-shadow);
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      letter-spacing: -0.3px;
+    }
+
+    .card-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .card-more {
+      font-size: 13px;
+      color: var(--text-tertiary);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    /* Chart */
+    .chart-container {
+      position: relative;
+      height: 200px;
+      margin: 0 -4px;
+    }
+
+    .chart-period {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .period-btn {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+      background: transparent;
+      color: var(--text-tertiary);
+    }
+
+    .period-btn.active {
+      background: var(--text-primary);
+      color: var(--white);
+    }
+
+    /* Region Prices */
+    .region-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .region-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      background: var(--bg);
+      border-radius: 12px;
+    }
+
+    .region-name {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .region-price {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .region-change {
+      font-size: 11px;
+      font-weight: 600;
+      margin-left: 4px;
+    }
+
+    /* Station List */
+    .station-item {
+      display: flex;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--bg);
+    }
+
+    .station-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .station-rank {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      margin-right: 14px;
+      flex-shrink: 0;
+    }
+
+    .rank-1 { background: #FFE45E; color: #8B6914; }
+    .rank-2 { background: #E5E8EB; color: #6B7684; }
+    .rank-3 { background: #FDDEC0; color: #96622A; }
+    .rank-default { background: var(--bg); color: var(--text-tertiary); }
+
+    .station-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .station-name {
+      font-size: 15px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .station-address {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .station-price-wrap {
+      text-align: right;
+      flex-shrink: 0;
+      margin-left: 12px;
+    }
+
+    .station-price {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .station-diff {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      margin-top: 1px;
+    }
+
+    /* Insight Banner */
+    .insight-banner {
+      background: linear-gradient(135deg, #3182F6 0%, #1B64DA 100%);
+      border-radius: 16px;
+      margin: 0 20px 12px;
+      padding: 20px;
+      color: white;
+      cursor: pointer;
+    }
+
+    .insight-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .insight-title {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.4;
+      margin-bottom: 4px;
+    }
+
+    .insight-desc {
+      font-size: 13px;
+      opacity: 0.8;
+    }
+
+    /* EV Section */
+    .ev-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .ev-badge {
+      padding: 3px 8px;
+      background: #E8FAF0;
+      color: #00A650;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .ev-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ev-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      background: var(--bg);
+      border-radius: 12px;
+    }
+
+    .ev-operator {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ev-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 800;
+      background: var(--white);
+      color: var(--accent);
+    }
+
+    .ev-name {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .ev-type {
+      font-size: 12px;
+      color: var(--text-tertiary);
+    }
+
+    .ev-price-wrap {
+      text-align: right;
+    }
+
+    .ev-price {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .ev-unit {
+      font-size: 11px;
+      color: var(--text-tertiary);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: var(--bottom-nav-height);
+      background: var(--white);
+      border-top: 1px solid var(--border);
+      display: flex;
+      z-index: 100;
+    }
+
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+    }
+
+    .nav-item svg {
+      width: 22px;
+      height: 22px;
+      color: var(--text-tertiary);
+    }
+
+    .nav-item span {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+    }
+
+    .nav-item.active svg {
+      color: var(--text-primary);
+    }
+
+    .nav-item.active span {
+      color: var(--text-primary);
+    }
+
+    /* Section spacing */
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      padding: 20px 20px 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card, .insight-banner, .price-hero {
+      animation: fadeInUp 0.4s ease forwards;
+    }
+
+    .card:nth-child(2) { animation-delay: 0.05s; }
+    .card:nth-child(3) { animation-delay: 0.1s; }
+    .card:nth-child(4) { animation-delay: 0.15s; }
+
+    /* Scroll */
+    ::-webkit-scrollbar { display: none; }
+    body { scrollbar-width: none; }
+
+    /* Skeleton Loading */
+    .skeleton {
+      background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 6px;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-top">
+      <div class="logo">오늘<span>주유</span></div>
+      <div class="header-icons">
+        <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+        <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+      </div>
+    </div>
+    <div class="location-bar">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+      <span class="location-name">서울 강남구</span>
+      <span class="location-text"> 기준</span>
+      <svg class="location-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+    </div>
+  </header>
+
+  <!-- Fuel Type Toggle -->
+  <div class="fuel-toggle-wrap">
+    <div class="fuel-toggle">
+      <button class="fuel-btn active" onclick="switchFuel(this, 'gasoline')">휘발유</button>
+      <button class="fuel-btn" onclick="switchFuel(this, 'diesel')">경유</button>
+      <button class="fuel-btn" onclick="switchFuel(this, 'ev')">전기차</button>
+    </div>
+  </div>
+
+  <!-- Fuel Content -->
+  <div id="fuel-content">
+    <!-- Price Hero -->
+    <div class="price-hero">
+      <div class="price-label">전국 평균가</div>
+      <div class="price-row">
+        <span class="price-value" id="hero-price">1,628</span>
+        <span class="price-unit">원/L</span>
+        <span class="price-change down" id="hero-change">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 14l5 5 5-5z"/></svg>
+          3.2원
+        </span>
+      </div>
+      <div class="price-sub" id="hero-sub">어제보다 <strong>3.2원</strong> 내렸어요</div>
+    </div>
+
+    <!-- Insight Banner -->
+    <div class="insight-banner">
+      <div class="insight-badge">AI 분석</div>
+      <div class="insight-title">이번 주는 기다리세요</div>
+      <div class="insight-desc">국제유가 하락세로 다음 주 추가 인하 예상</div>
+    </div>
+
+    <!-- Price Chart -->
+    <div class="card">
+      <div class="card-title-row">
+        <div class="card-title">가격 추이</div>
+      </div>
+      <div class="chart-period">
+        <button class="period-btn" onclick="setPeriod(this, '1W')">1주</button>
+        <button class="period-btn active" onclick="setPeriod(this, '1M')">1개월</button>
+        <button class="period-btn" onclick="setPeriod(this, '3M')">3개월</button>
+        <button class="period-btn" onclick="setPeriod(this, '1Y')">1년</button>
+      </div>
+      <div class="chart-container">
+        <canvas id="priceChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Regional Prices -->
+    <div class="card">
+      <div class="card-title-row">
+        <div class="card-title">우리 동네 시세</div>
+        <span class="card-more">더보기</span>
+      </div>
+      <div class="region-grid" id="region-grid">
+        <!-- filled by JS -->
+      </div>
+    </div>
+
+    <!-- Cheapest Stations -->
+    <div class="card">
+      <div class="card-title-row">
+        <div class="card-title">내 주변 최저가</div>
+        <span class="card-more">전체보기</span>
+      </div>
+      <div id="station-list">
+        <!-- filled by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- EV Content (hidden by default) -->
+  <div id="ev-content" style="display:none;">
+    <div class="price-hero">
+      <div class="price-label">급속 충전 평균</div>
+      <div class="price-row">
+        <span class="price-value">347.2</span>
+        <span class="price-unit">원/kWh</span>
+      </div>
+      <div class="price-sub">완속 기준 <strong>253.0원/kWh</strong></div>
+    </div>
+
+    <div class="card">
+      <div class="ev-header">
+        <div class="card-title" style="margin:0">충전 사업자별 요금</div>
+        <span class="ev-badge">급속</span>
+      </div>
+      <div class="ev-grid" id="ev-list">
+        <!-- filled by JS -->
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ev-header">
+        <div class="card-title" style="margin:0">충전 사업자별 요금</div>
+        <span class="ev-badge" style="background:#E8F3FF;color:#3182F6;">완속</span>
+      </div>
+      <div class="ev-grid" id="ev-list-slow">
+        <!-- filled by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <a class="nav-item active">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h1v7c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-7h1a1 1 0 0 0 .7-1.7l-9-9a1 1 0 0 0-1.4 0l-9 9A1 1 0 0 0 3 13z"/></svg>
+      <span>홈</span>
+    </a>
+    <a class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span>주변</span>
+    </a>
+    <a class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m18.7 8-5.1 5.2-2.8-2.7L7 14.3"/></svg>
+      <span>통계</span>
+    </a>
+    <a class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>내 정보</span>
+    </a>
+  </nav>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script>
+    // Mock Data
+    const regionData = [
+      { name: '강남구', price: 1612, change: -4.1 },
+      { name: '서초구', price: 1621, change: -2.8 },
+      { name: '송파구', price: 1598, change: -5.3 },
+      { name: '강동구', price: 1605, change: -3.0 },
+      { name: '마포구', price: 1589, change: -6.1 },
+      { name: '용산구', price: 1635, change: +1.2 },
+    ];
+
+    const stationData = [
+      { name: '알뜰주유소 역삼점', addr: '서울 강남구 역삼동 823-1', price: 1549, diff: -79 },
+      { name: '현대오일뱅크 논현', addr: '서울 강남구 논현동 110-3', price: 1568, diff: -60 },
+      { name: 'SK에너지 삼성셀프', addr: '서울 강남구 삼성동 157-24', price: 1579, diff: -49 },
+      { name: 'GS칼텍스 도곡셀프', addr: '서울 강남구 도곡동 467-8', price: 1585, diff: -43 },
+      { name: 'S-OIL 대치로점', addr: '서울 강남구 대치동 891-35', price: 1592, diff: -36 },
+    ];
+
+    const evOperators = [
+      { name: '환경부', type: '급속 50kW', price: 324.4, icon: 'E' },
+      { name: 'SK일렉링크', type: '급속 50kW+', price: 339.8, icon: 'SK' },
+      { name: 'GS차지비', type: '급속 100kW', price: 352.7, icon: 'GS' },
+      { name: '한전', type: '급속 50kW', price: 324.4, icon: 'K' },
+      { name: '차지비', type: '급속 200kW', price: 360.0, icon: 'CB' },
+    ];
+
+    const evSlow = [
+      { name: '환경부', type: '완속 7kW', price: 253.0, icon: 'E' },
+      { name: 'SK일렉링크', type: '완속 7kW', price: 262.5, icon: 'SK' },
+      { name: '한전', type: '완속 7kW', price: 253.0, icon: 'K' },
+      { name: 'GS차지비', type: '완속 7kW', price: 271.0, icon: 'GS' },
+    ];
+
+    // Render Regions
+    function renderRegions() {
+      const grid = document.getElementById('region-grid');
+      grid.innerHTML = regionData.map(r => `
+        <div class="region-item">
+          <span class="region-name">${r.name}</span>
+          <div>
+            <span class="region-price">${r.price.toLocaleString()}</span>
+            <span class="region-change" style="color:${r.change < 0 ? 'var(--accent)' : 'var(--red)'}">
+              ${r.change > 0 ? '+' : ''}${r.change}
+            </span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Render Stations
+    function renderStations() {
+      const list = document.getElementById('station-list');
+      list.innerHTML = stationData.map((s, i) => {
+        const rankClass = i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : 'rank-default';
+        return `
+          <div class="station-item">
+            <div class="station-rank ${rankClass}">${i + 1}</div>
+            <div class="station-info">
+              <div class="station-name">${s.name}</div>
+              <div class="station-address">${s.addr}</div>
+            </div>
+            <div class="station-price-wrap">
+              <div class="station-price">${s.price.toLocaleString()}</div>
+              <div class="station-diff">평균 대비 ${s.diff}원</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Render EV
+    function renderEV(data, containerId) {
+      const list = document.getElementById(containerId);
+      list.innerHTML = data.map(e => `
+        <div class="ev-item">
+          <div class="ev-operator">
+            <div class="ev-icon">${e.icon}</div>
+            <div>
+              <div class="ev-name">${e.name}</div>
+              <div class="ev-type">${e.type}</div>
+            </div>
+          </div>
+          <div class="ev-price-wrap">
+            <span class="ev-price">${e.price.toFixed(1)}</span>
+            <span class="ev-unit"> 원/kWh</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Price Chart
+    function createChart() {
+      const ctx = document.getElementById('priceChart').getContext('2d');
+      const labels = [];
+      const data = [];
+      const base = 1628;
+
+      for (let i = 29; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        labels.push(`${d.getMonth() + 1}/${d.getDate()}`);
+        data.push(base + Math.round(Math.sin(i * 0.3) * 15 + (i - 15) * 0.8));
+      }
+
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            data,
+            borderColor: '#3182F6',
+            backgroundColor: (context) => {
+              const chart = context.chart;
+              const { ctx: c, chartArea } = chart;
+              if (!chartArea) return 'transparent';
+              const gradient = c.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+              gradient.addColorStop(0, 'rgba(49,130,246,0.15)');
+              gradient.addColorStop(1, 'rgba(49,130,246,0)');
+              return gradient;
+            },
+            borderWidth: 2.5,
+            pointRadius: 0,
+            pointHoverRadius: 5,
+            pointHoverBackgroundColor: '#3182F6',
+            pointHoverBorderColor: '#fff',
+            pointHoverBorderWidth: 2,
+            fill: true,
+            tension: 0.4,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#191F28',
+              titleColor: '#fff',
+              bodyColor: '#fff',
+              titleFont: { family: 'Pretendard', size: 12, weight: '500' },
+              bodyFont: { family: 'Pretendard', size: 14, weight: '700' },
+              cornerRadius: 10,
+              padding: { top: 8, bottom: 8, left: 12, right: 12 },
+              displayColors: false,
+              callbacks: {
+                title: (items) => items[0].label,
+                label: (item) => `${item.raw.toLocaleString()}원/L`
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: {
+                font: { family: 'Pretendard', size: 11 },
+                color: '#8B95A1',
+                maxTicksLimit: 6,
+                maxRotation: 0,
+              },
+              border: { display: false },
+            },
+            y: {
+              grid: { color: '#F2F4F6', drawBorder: false },
+              ticks: {
+                font: { family: 'Pretendard', size: 11 },
+                color: '#8B95A1',
+                callback: (v) => v.toLocaleString(),
+                maxTicksLimit: 5,
+              },
+              border: { display: false },
+            }
+          },
+          interaction: {
+            intersect: false,
+            mode: 'index',
+          },
+        }
+      });
+    }
+
+    // Fuel Toggle
+    function switchFuel(btn, type) {
+      document.querySelectorAll('.fuel-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const fuelContent = document.getElementById('fuel-content');
+      const evContent = document.getElementById('ev-content');
+
+      if (type === 'ev') {
+        fuelContent.style.display = 'none';
+        evContent.style.display = 'block';
+      } else {
+        fuelContent.style.display = 'block';
+        evContent.style.display = 'none';
+
+        const heroPrice = document.getElementById('hero-price');
+        const heroChange = document.getElementById('hero-change');
+        const heroSub = document.getElementById('hero-sub');
+
+        if (type === 'gasoline') {
+          heroPrice.textContent = '1,628';
+          heroChange.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 14l5 5 5-5z"/></svg> 3.2원';
+          heroChange.className = 'price-change down';
+          heroSub.innerHTML = '어제보다 <strong>3.2원</strong> 내렸어요';
+        } else {
+          heroPrice.textContent = '1,478';
+          heroChange.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5-5 5 5z"/></svg> 1.8원';
+          heroChange.className = 'price-change up';
+          heroSub.innerHTML = '어제보다 <strong>1.8원</strong> 올랐어요';
+        }
+      }
+    }
+
+    // Period Toggle
+    function setPeriod(btn, period) {
+      document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    // Bottom Nav
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', () => {
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        item.classList.add('active');
+      });
+    });
+
+    // Init
+    renderRegions();
+    renderStations();
+    renderEV(evOperators, 'ev-list');
+    renderEV(evSlow, 'ev-list-slow');
+    createChart();
+  </script>
+</body>
+</html>
